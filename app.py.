@@ -1,0 +1,37 @@
+import os
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from fastapi.responses import Response
+from huggingface_hub import InferenceClient
+
+app = FastAPI()
+
+class VideoRequest(BaseModel):
+    prompt: str
+
+@app.get("/")
+def home():
+    return {"status": "Amin AI Engine is running"}
+
+@app.post("/generate")
+def generate_video(data: VideoRequest):
+    token = os.environ.get("HF_TOKEN")
+
+    if not token:
+        raise HTTPException(500, "HF_TOKEN is missing")
+
+    try:
+        client = InferenceClient(
+            model="Wan-AI/Wan2.2-TI2V-5B",
+            token=token
+        )
+
+        video = client.text_to_video(data.prompt)
+
+        return Response(
+            content=video,
+            media_type="video/mp4"
+        )
+
+    except Exception as e:
+        raise HTTPException(500, str(e))
