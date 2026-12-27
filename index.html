@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Amin AI Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--panel2:#202b43;--text:#f4f6ff;--muted:#aab5cc;--accent:#8b5cf6;--accent2:#22c7a8;--line:#2b3854}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#24204a 0,transparent 34%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+.wrap{max-width:980px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 22px}.brand{display:flex;gap:11px;align-items:center}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#2dd4bf);display:grid;place-items:center;font-weight:900;font-size:20px}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.btn,select,input,textarea{font:inherit}.btn{border:0;border-radius:12px;padding:11px 15px;background:var(--panel2);color:var(--text);font-weight:700;cursor:pointer}.btn.primary{background:linear-gradient(100deg,#7c3aed,#5b8def)}.btn:disabled{opacity:.55;cursor:wait}.lang{border:1px solid var(--line);background:var(--panel);border-radius:10px;color:var(--text);padding:9px}
+.hero{padding:24px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,#1b2440,#15182c);margin-bottom:16px}.hero h2{font-size:clamp(24px,5vw,36px);margin:0 0 8px}.hero p{color:var(--muted);margin:0;line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.card{background:rgba(21,29,49,.96);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}.card h3{margin:0 0 14px;font-size:17px}.field{display:block;margin:12px 0 6px;color:var(--muted);font-size:13px}input,textarea,select{width:100%;border:1px solid var(--line);background:#0e1628;color:var(--text);border-radius:11px;padding:12px;outline:none}textarea{min-height:116px;resize:vertical;line-height:1.5}input:focus,textarea:focus,select:focus{border-color:var(--accent)}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.hint{font-size:12px;color:var(--muted);line-height:1.5}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.status{margin-top:12px;color:var(--muted);font-size:13px;min-height:20px}.output{margin-top:16px}.scene{padding:14px;border-radius:13px;background:#10192c;border:1px solid var(--line);margin:10px 0}.scene h4{margin:0 0 7px}.scene p{margin:6px 0;color:#d4dbee;line-height:1.55;white-space:pre-wrap}.scene small{color:var(--accent2)}.hidden{display:none}.footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 0}.warning{border-left:3px solid #f5b942;padding:10px 12px;background:#302817;border-radius:8px;color:#f7dfaa;font-size:12px;line-height:1.5;margin-top:12px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.wrap{padding:13px}.hero{padding:19px}.top{align-items:flex-start}.brand h1{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">A</div><div><h1>Amin AI Studio</h1><p>AI story & video pre-production studio</p></div></div>
+ <select class="lang" id="language" aria-label="Language"><option value="en">English</option><option value="ar">العربية</option></select>
+</header>
+<section class="hero">
+ <h2 data-i18n="heroTitle">Turn your idea into a video plan.</h2>
+ <p data-i18n="heroDesc">Create a story, split it into scenes, and generate ready-to-use visual prompts with AI.</p>
+</section>
+<div class="grid">
+ <section class="card">
+  <h3 data-i18n="project">1. Your video idea</h3>
+  <label class="field" for="idea" data-i18n="ideaLabel">Describe your video</label>
+  <textarea id="idea" placeholder="Example: A Roblox boy discovers a secret power in a mysterious city..."></textarea>
+  <div class="row">
+   <div><label class="field" for="genre" data-i18n="genre">Style</label><select id="genre"><option>3D animation</option><option>Roblox story</option><option>Cinematic realistic</option><option>Cartoon</option><option>Anime-inspired</option></select></div>
+   <div><label class="field" for="duration" data-i18n="duration">Length</label><select id="duration"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></div>
+  </div>
+  <label class="field" for="outlang" data-i18n="outputLang">Script language</label>
+  <select id="outlang"><option value="English">English</option><option value="Arabic">العربية</option><option value="Moroccan Darija">Moroccan Darija</option><option value="French">Français</option></select>
+  <div class="actions"><button class="btn primary" id="generate" data-i18n="generate">✦ Generate story & scenes</button><button class="btn" id="sample" data-i18n="sample">Use sample idea</button></div>
+  <div class="status" id="status" role="status"></div>
+ </section>
+ <section class="card">
+  <h3 data-i18n="settings">2. AI settings</h3>
+  <label class="field" for="apikey" data-i18n="apiKey">Gemini API key</label>
+  <input id="apikey" type="password" autocomplete="off" placeholder="Paste your API key here">
+  <p class="hint" data-i18n="keyHint">Get a key from Google AI Studio. Enter it only on your own device. This GitHub Pages app does not upload or store it.</p>
+  <label class="field" for="model" data-i18n="model">Model</label>
+  <input id="model" value="gemini-2.5-flash">
+  <div class="warning" data-i18n="warning">Important: this first version creates scripts and scene prompts, not finished MP4 videos. Video generation services often have separate limits or costs. Never publish your API key inside the website source code.</div>
+  <div class="actions"><button class="btn" id="clear" data-i18n="clear">Clear key</button><button class="btn" id="test" data-i18n="test">Test connection</button></div>
+  <div class="status" id="keyStatus" role="status"></div>
+ </section>
+</div>
+<section class="card output hidden" id="output">
+ <div class="row"><h3 data-i18n="result">3. Your production plan</h3><button class="btn" id="download" data-i18n="download">Download project</button></div>
+ <div id="resultBody"></div>
+ <div class="actions"><button class="btn" id="copy" data-i18n="copy">Copy all text</button></div>
+</section>
+<div class="footer">Amin AI Studio · Version 1.0 · Your API key stays in this browser tab.</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const translations={
+ en:{heroTitle:"Turn your idea into a video plan.",heroDesc:"Create a story, split it into scenes, and generate ready-to-use visual prompts with AI.",project:"1. Your video idea",ideaLabel:"Describe your video",genre:"Style",duration:"Length",outputLang:"Script language",generate:"✦ Generate story & scenes",sample:"Use sample idea",settings:"2. AI settings",apiKey:"Gemini API key",keyHint:"Get a key from Google AI Studio. Enter it only on your own device. This GitHub Pages app does not upload or store it.",model:"Model",warning:"Important: this first version creates scripts and scene prompts, not finished MP4 videos. Video generation services often have separate limits or costs. Never publish your API key inside the website source code.",clear:"Clear key",test:"Test connection",result:"3. Your production plan",download:"Download project",copy:"Copy all text",needIdea:"Please describe your video idea.",needKey:"Paste your Gemini API key first.",working:"Creating your story and scenes…",done:"Your production plan is ready.",error:"Could not generate. Check your key, model name, internet connection, and API quota.",testing:"Testing connection…",connected:"Connection successful.",cleared:"Key cleared from this page.",story:"STORY",scenes:"SCENES",visual:"Visual prompt",voice:"Voice-over",title:"Title"},
+ ar:{heroTitle:"حوّل فكرتك إلى خطة فيديو.",heroDesc:"أنشئ قصة، وقسّمها إلى مشاهد، واحصل على أوصاف جاهزة لتوليد الصور والفيديو بالذكاء الاصطناعي.",project:"1. فكرة الفيديو",ideaLabel:"اكتب وصف الفيديو",genre:"الأسلوب",duration:"المدة",outputLang:"لغة السيناريو",generate:"✦ أنشئ القصة والمشاهد",sample:"جرّب فكرة جاهزة",settings:"2. إعدادات الذكاء الاصطناعي",apiKey:"مفتاح Gemini API",keyHint:"احصل على المفتاح من Google AI Studio. أدخله على جهازك فقط. هذا التطبيق لا يرفعه أو يحفظه.",model:"النموذج",warning:"مهم: هذه النسخة الأولى تنشئ السيناريو وأوصاف المشاهد، ولا تنتج فيديو MP4 نهائياً. خدمات توليد الفيديو لها حدود أو تكاليف منفصلة. لا تضع مفتاح API داخل كود الموقع المنشور.",clear:"مسح المفتاح",test:"اختبار الاتصال",result:"3. خطة الإنتاج",download:"تنزيل المشروع",copy:"نسخ النص كاملاً",needIdea:"اكتب فكرة الفيديو أولاً.",needKey:"ألصق مفتاح Gemini أولاً.",working:"جارٍ إنشاء القصة والمشاهد…",done:"أصبحت خطة الإنتاج جاهزة.",error:"تعذّر التوليد. تحقق من المفتاح واسم النموذج والإنترنت وحصة الاستخدام.",testing:"جارٍ اختبار الاتصال…",connected:"الاتصال ناجح.",cleared:"تم مسح المفتاح من هذه الصفحة.",story:"القصة",scenes:"المشاهد",visual:"وصف بصري",voice:"التعليق الصوتي",title:"العنوان"}
+};
+let current={};
+function t(k){return translations[$("language").value][k]||k}
+$("language").addEventListener("change",()=>{const lang=$("language").value;document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));});
+$("sample").onclick=()=>{$("idea").value="A young Roblox hero discovers that everyone in his city has a secret power, but he seems to have none. A mysterious girl knows the truth.";};
+$("clear").onclick=()=>{$("apikey").value="";$("keyStatus").textContent=t("cleared");};
+async function callGemini(prompt){
+ const key=$("apikey").value.trim(),model=$("model").value.trim();
+ if(!key)throw new Error(t("needKey"));
+ const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+ const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.8,responseMimeType:"application/json"}})});
+ const data=await res.json();
+ if(!res.ok)throw new Error(data.error?.message||"API error");
+ return data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";
+}
+$("test").onclick=async()=>{ $("keyStatus").textContent=t("testing");try{await callGemini('Return a JSON object with {"status":"ok"}.');$("keyStatus").textContent=t("connected");}catch(e){$("keyStatus").textContent=e.message||t("error");}};
+$("generate").onclick=async()=>{
+ const idea=$("idea").value.trim();if(!idea){$("status").textContent=t("needIdea");return;}
+ $("generate").disabled=true;$("status").textContent=t("working");$("output").classList.add("hidden");
+ const prompt=`You are a professional video writer and storyboard artist. Create a production plan as valid JSON only, no markdown. User idea: ${idea}. Style: ${$("genre").value}. Duration: ${$("duration").value} seconds. Output language: ${$("outlang").value}. Keep character appearance consistent across every scene. Return this schema: {"title":"...","story":"...","scenes":[{"number":1,"duration_seconds":8,"visual_prompt":"Detailed cinematic prompt describing action, setting, camera, lighting, and consistent characters. Do not include text in image.","voice_over":"Narration/dialogue for this scene"}]}. Make enough scenes to cover the requested duration.`;
+ try{
+  let raw=await callGemini(prompt);raw=raw.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
+  current=JSON.parse(raw);render();$("status").textContent=t("done");$("output").classList.remove("hidden");$("output").scrollIntoView({behavior:"smooth"});
+ }catch(e){$("status").textContent=e.message||t("error");}
+ finally{$("generate").disabled=false;}
+};
+function render(){
+ const lang=$("language").value;let html=`<div class="scene"><h4>${escapeHtml(t("title"))}: ${escapeHtml(current.title||"")}</h4><p><b>${escapeHtml(t("story"))}:</b> ${escapeHtml(current.story||"")}</p></div><h3>${escapeHtml(t("scenes"))}</h3>`;
+ (current.scenes||[]).forEach(s=>{html+=`<div class="scene"><h4>Scene ${s.number} · ${s.duration_seconds||""}s</h4><p><small>${escapeHtml(t("visual"))}</small><br>${escapeHtml(s.visual_prompt||"")}</p><p><small>${escapeHtml(t("voice"))}</small><br>${escapeHtml(s.voice_over||"")}</p></div>`;});
+ $("resultBody").innerHTML=html;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function allText(){return JSON.stringify(current,null,2);}
+$("download").onclick=()=>{const blob=new Blob([allText()],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="amin-ai-studio-project.json";a.click();URL.revokeObjectURL(a.href);};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(allText());$("status").textContent="Copied."; }catch(e){$("status").textContent="Copy is not available in this browser.";}}
+</script>
+</body>
+</html>
