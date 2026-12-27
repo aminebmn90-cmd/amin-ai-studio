@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amin AI Studio</title>
+<style>
+:root{--bg:#0b1020;--panel:#141d33;--panel2:#1b2742;--text:#eef3ff;--muted:#aab7d3;--line:#2c3a59;--accent:#8b7cff;--accent2:#35d6c2;--danger:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1b2450 0,#0b1020 48%);color:var(--text);font:15px system-ui,Arial,sans-serif}
+header{padding:22px 16px 14px;max-width:1050px;margin:auto}h1{margin:0;font-size:28px}header p{color:var(--muted);margin:6px 0 0}
+main{max-width:1050px;margin:auto;padding:10px 16px 40px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+button,select,input,textarea{font:inherit}button{border:0;border-radius:12px;padding:11px 15px;background:var(--accent);color:white;font-weight:700;cursor:pointer}button.secondary{background:#293754}button.teal{background:#147e78}button:active{transform:scale(.98)}
+.card{background:linear-gradient(150deg,var(--panel),#11192b);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0;box-shadow:0 12px 30px #0002}
+h2{font-size:18px;margin:0 0 13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;color:var(--muted);font-size:13px;margin:0 0 6px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:#0c1426;color:var(--text);border-radius:10px;padding:11px;outline:none}
+textarea{min-height:100px;resize:vertical}.wide{grid-column:1/-1}
+.output{white-space:pre-wrap;line-height:1.65;background:#0a1222;border:1px solid var(--line);padding:14px;border-radius:12px;min-height:100px;overflow-wrap:anywhere}
+.small{font-size:12px;color:var(--muted)}.scene{border:1px solid var(--line);padding:12px;border-radius:12px;margin:10px 0;background:#0d1629}.scene h3{margin:0 0 7px;font-size:15px;color:#bcb4ff}
+.status{color:var(--accent2);font-size:13px;min-height:20px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{padding:9px 12px}
+.hidden{display:none}.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:20px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>✨ Amin AI Studio</h1>
+  <p>Your story-to-video pre-production workspace</p>
+</header>
+<main>
+  <div class="toolbar">
+    <button class="secondary" id="langBtn">العربية</button>
+    <button class="secondary" id="clearBtn">Clear project</button>
+  </div>
+  <section class="card">
+    <h2 id="setupTitle">Create a new story</h2>
+    <div class="grid">
+      <div class="wide"><label id="ideaLabel">Story idea</label><textarea id="idea" placeholder="Example: A Roblox boy discovers a hidden power..."></textarea></div>
+      <div><label id="genreLabel">Genre</label><select id="genre"><option>Mystery</option><option>Adventure</option><option>Fantasy</option><option>Comedy</option><option>Horror (mild)</option></select></div>
+      <div><label id="durationLabel">Video length</label><select id="duration"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="90">90 seconds</option><option value="180">3 minutes</option></select></div>
+      <div><label id="styleLabel">Visual style</label><select id="style"><option>Roblox 3D cinematic</option><option>3D animation</option><option>Cartoon</option><option>Realistic cinematic</option></select></div>
+      <div><label id="voiceLabel">Narration language</label><select id="voiceLang"><option value="en-US">English</option><option value="ar">العربية</option><option value="fr-FR">Français</option></select></div>
+      <div class="wide"><label id="charactersLabel">Characters (optional)</label><textarea id="characters" placeholder="Alex: black hair, blue hoodie. Mia: brown hair, purple jacket."></textarea></div>
+    </div>
+    <div class="toolbar"><button id="generateBtn">Generate script & scenes</button><button class="secondary" id="sampleBtn">Load sample</button></div>
+    <div class="status" id="status"></div>
+  </section>
+  <section class="card">
+    <h2 id="scriptTitle">1. Story script</h2>
+    <div class="output" id="scriptOut">Your generated story will appear here.</div>
+    <div class="toolbar"><button class="secondary" id="copyScript">Copy script</button><button class="teal" id="speakBtn">🔊 Read aloud</button></div>
+  </section>
+  <section class="card">
+    <h2 id="scenesTitle">2. Scene breakdown & AI prompts</h2>
+    <div id="scenesOut" class="output">Scenes will appear here.</div>
+    <div class="toolbar"><button class="secondary" id="copyScenes">Copy scene prompts</button></div>
+  </section>
+  <section class="card">
+    <h2 id="toolsTitle">3. Production tools</h2>
+    <p class="small" id="toolsDesc">Use these to continue production. This GitHub Pages version creates scripts and prompts; it does not render finished AI video or MP4 files by itself.</p>
+    <div class="grid">
+      <div><label>Image prompt</label><textarea id="imagePrompt" placeholder="Paste a scene prompt here..."></textarea><button class="secondary" id="copyImage">Copy image prompt</button></div>
+      <div><label>Video prompt</label><textarea id="videoPrompt" placeholder="Describe camera movement and action..."></textarea><button class="secondary" id="copyVideo">Copy video prompt</button></div>
+    </div>
+  </section>
+  <div class="foot">Amin AI Studio • V2 • Works in your browser</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let arabic=false, lastScript="", lastScenes="";
+function makeStory(){
+ const idea=$('idea').value.trim()||"A young hero discovers a mysterious secret in a world where everyone has a special power";
+ const genre=$('genre').value, style=$('style').value, chars=$('characters').value.trim()||"Main hero: a young, curious character. Supporting character: a mysterious friend.";
+ const secs=+$('duration').value, count=secs<=30?3:secs<=60?5:secs<=90?6:8;
+ const lang=$('voiceLang').value, isAr=lang==='ar', isFr=lang==='fr-FR';
+ const title=isAr?"سرّ العالم الخفي":isFr?"Le secret du monde":"The Secret Hidden in This World";
+ const intro=isAr?`في عالم مليء بالأسرار، تبدأ حكاية: ${idea}.`:`In a world full of secrets, one unexpected discovery changes everything: ${idea}.`;
+ const beats=isAr?[
+ "يلاحظ البطل أمراً غريباً لا يستطيع أحد تفسيره.",
+ "يظهر شخص غامض ويحذّره من الاقتراب من السر.",
+ "يكتشف البطل دليلاً يغيّر فهمه لما يحدث.",
+ "تزداد المخاطر، لكن البطل يقرر معرفة الحقيقة.",
+ "تنكشف مفاجأة كبيرة... ثم يظهر سرّ جديد!"
+ ]:isFr?[
+ "The hero notices something strange that nobody can explain.",
+ "A mysterious person appears and warns the hero about the secret.",
+ "The hero discovers a clue that changes everything.",
+ "The mystery grows, but the hero decides to find the truth.",
+ "A huge twist is revealed... and a new mystery begins!"
+ ]:[
+ "The hero notices something strange that nobody can explain.",
+ "A mysterious character appears and warns the hero to stay away.",
+ "The hero discovers a clue that changes everything.",
+ "The mystery grows, but the hero decides to uncover the truth.",
+ "A surprising twist is revealed... and a new mystery begins!"
+ ];
+ let script=`${title}\n\n${intro}\n\nCharacters:\n${chars}\n\nGenre: ${genre}\nVisual style: ${style}\n\nNarration:\n`;
+ beats.forEach((b,i)=>script+=`${i+1}. ${b}\n`);
+ script+=`\nEnding: ${isAr?"يتوقف المشهد عند لحظة تشويق تمهيداً للجزء التالي.":"End on a cliffhanger that leads into the next episode."}`;
+ const sceneText=[];
+ for(let i=0;i<count;i++){
+  const beat=beats[i%beats.length];
+  const prompt=`${style}, scene ${i+1} of ${count}. Keep character designs consistent: ${chars}. Action: ${beat} Cinematic composition, expressive animation, detailed environment, consistent colors, no text, no watermark.`;
+  sceneText.push({n:i+1,beat,prompt});
+ }
+ lastScript=script;
+ lastScenes=sceneText.map(s=>`SCENE ${s.n}\nAction: ${s.beat}\nAI image prompt: ${s.prompt}\nAI video prompt: Animate the same characters consistently. Add subtle camera movement, natural character motion, cinematic lighting.`).join("\n\n");
+ $('scriptOut').textContent=script;
+ $('scenesOut').innerHTML=sceneText.map(s=>`<div class="scene"><h3>SCENE ${s.n}</h3><div>${escapeHtml(s.beat)}</div><p class="small">AI image prompt</p><div>${escapeHtml(s.prompt)}</div><button class="secondary usePrompt" data-p="${encodeURIComponent(s.prompt)}">Use this prompt</button></div>`).join('');
+ $('status').textContent="Done! Your script and scene prompts are ready.";
+ document.querySelectorAll('.usePrompt').forEach(b=>b.addEventListener('click',()=>{$('imagePrompt').value=decodeURIComponent(b.dataset.p);$('videoPrompt').value="Animate this scene with consistent characters, natural movement, cinematic camera motion and lighting.";window.scrollTo({top:$('imagePrompt').getBoundingClientRect().top+window.scrollY-30,behavior:'smooth'});}));
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function copy(t){if(!t){$('status').textContent="Generate the content first.";return;}navigator.clipboard.writeText(t).then(()=>$('status').textContent="Copied!").catch(()=>$('status').textContent="Select and copy the text manually.");}
+$('generateBtn').onclick=makeStory;
+$('copyScript').onclick=()=>copy(lastScript);
+$('copyScenes').onclick=()=>copy(lastScenes);
+$('copyImage').onclick=()=>copy($('imagePrompt').value);
+$('copyVideo').onclick=()=>copy($('videoPrompt').value);
+$('speakBtn').onclick=()=>{if(!lastScript){$('status').textContent="Generate a script first.";return;}if(!('speechSynthesis'in window)){$('status').textContent="Speech playback is not supported by this browser.";return;}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(lastScript);u.lang=$('voiceLang').value;speechSynthesis.speak(u);};
+$('sampleBtn').onclick=()=>{$('idea').value="A Roblox boy discovers that the mysterious girl at school knows the secret behind his missing powers."; $('characters').value="Alex: young Roblox boy, black hair, blue hoodie, black trousers. Mia: Roblox girl, brown hair, purple jacket, dark trousers.";makeStory();};
+$('clearBtn').onclick=()=>{['idea','characters','imagePrompt','videoPrompt'].forEach(id=>$(id).value='');$('scriptOut').textContent='Your generated story will appear here.';$('scenesOut').textContent='Scenes will appear here.';lastScript='';lastScenes='';$('status').textContent='Project cleared.';};
+$('langBtn').onclick=()=>{arabic=!arabic;document.documentElement.lang=arabic?'ar':'en';document.documentElement.dir=arabic?'rtl':'ltr';$('langBtn').textContent=arabic?'English':'العربية';$('setupTitle').textContent=arabic?'أنشئ قصة جديدة':'Create a new story';$('ideaLabel').textContent=arabic?'فكرة القصة':'Story idea';$('genreLabel').textContent=arabic?'النوع':'Genre';$('durationLabel').textContent=arabic?'مدة الفيديو':'Video length';$('styleLabel').textContent=arabic?'النمط البصري':'Visual style';$('voiceLabel').textContent=arabic?'لغة التعليق الصوتي':'Narration language';$('charactersLabel').textContent=arabic?'الشخصيات (اختياري)':'Characters (optional)';$('generateBtn').textContent=arabic?'إنشاء القصة والمشاهد':'Generate script & scenes';$('scriptTitle').textContent=arabic?'1. نص القصة':'1. Story script';$('scenesTitle').textContent=arabic?'2. تقسيم المشاهد ومطالب الذكاء الاصطناعي':'2. Scene breakdown & AI prompts';$('toolsTitle').textContent=arabic?'3. أدوات الإنتاج':'3. Production tools';$('toolsDesc').textContent=arabic?'هذا الإصدار ينشئ النصوص والمطالب فقط؛ لا يصنع فيديو MP4 نهائياً وحده.':'This version creates scripts and prompts; it does not render finished AI video or MP4 files by itself.';};
+</script>
+</body>
+</html>
