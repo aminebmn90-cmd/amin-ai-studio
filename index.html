@@ -98,5 +98,26 @@ function allText(){return JSON.stringify(current,null,2);}
 $("download").onclick=()=>{const blob=new Blob([allText()],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="amin-ai-studio-project.json";a.click();URL.revokeObjectURL(a.href);};
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(allText());$("status").textContent="Copied."; }catch(e){$("status").textContent="Copy is not available in this browser.";}}
 </script>
+ <script>
+async function generateWanVideo(prompt) {
+  const response = await fetch(
+    "https://Aminebbjok-amin-ai-engine.hf.space/generate",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ prompt })
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Video generation failed");
+  }
+
+  const videoBlob = await response.blob();
+  return URL.createObjectURL(videoBlob);
+}
+ </script>
 </body>
 </html>
